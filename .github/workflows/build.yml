@@ -1,0 +1,28 @@
+name: Build hmod
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: atlas
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the pinned Horizon SDK commit
+        run: |
+          REV=$(python3 -c "import tomllib;print(tomllib.load(open('Cargo.toml','rb'))['package']['metadata']['horizon']['sdk'])")
+          echo "REV=$REV" >> "$GITHUB_ENV"
+      - name: Rust
+        run: rustup toolchain install 1.99.1 --profile minimal --component rust-src --target wasm32-unknown-unknown
+      - name: Horizon build tool
+        run: cargo +1.99.1 install --locked --git https://github.com/horizon-rust/horizon --rev "$REV" cargo-horizon-mod
+      - name: Drop the old wasm checksum
+        run: sed -i '/^\[wasm\]/,$d' horizon-mod.toml
+      - name: Build and check
+        run: |
+          cargo horizon-mod build --wasm
+          cargo horizon-mod check target/horizon-mod/world_atlas.hmod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world_atlas
+          path: atlas/target/horizon-mod/world_atlas.hmod
