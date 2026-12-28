@@ -429,7 +429,7 @@ impl State {
         gfx::player_marker(draw, center, facing, 1.0);
         // The four directions, on the rim.
         let r = side / 2.0 - 5.0;
-        for (letter, dx, dz) in [("N", 0.0, -1.0), ("E", 1.0, 0.0), ("S", 0.0, 1.0), ("W", -1.0, 0.0)] {
+        for (letter, dx, dz) in [("С", 0.0, -1.0), ("В", 1.0, 0.0), ("Ю", 0.0, 1.0), ("З", -1.0, 0.0)] {
             // A square map has its letters on the edge, not on the inner circle.
             let (u, v) = (dx * cos + dz * sin, -dx * sin + dz * cos);
             let reach = if cfg.round { r } else { r / u.abs().max(v.abs()) };

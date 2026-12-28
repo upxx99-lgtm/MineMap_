@@ -315,16 +315,16 @@ impl State {
     /// An action's label and the status line's words for it, and whether it can be used.
     fn action_words(&self, act: Act, w: &Waypoint) -> (&'static str, String, bool) {
         match act {
-            Act::Move => ("Move here", "Move this waypoint to where you stand".into(), true),
-            Act::Hide if w.hidden => ("Show", "Show it on the maps and in the world again".into(), true),
-            Act::Hide => ("Hide", "Keep it in the list, off the maps and the world".into(), true),
-            Act::Track if w.tracked => ("Untrack", "Stop the direction arrow".into(), true),
-            Act::Track => ("Track", "Point the direction arrow at the top of the screen to it".into(), true),
+            Act::Move => ("Сюда", "Перенести метку туда, где ты стоишь".into(), true),
+            Act::Hide if w.hidden => ("Показать", "Снова показывать на картах и в мире".into(), true),
+            Act::Hide => ("Скрыть", "Оставить в списке, убрать с карт и из мира".into(), true),
+            Act::Track if w.tracked => ("Не вести", "Убрать стрелку направления".into(), true),
+            Act::Track => ("Вести", "Направить на неё стрелку вверху экрана".into(), true),
             Act::Link => match waypoints::linked(w.pos, &w.dim) {
                 Some((p, dim)) => (
-                    "Link",
+                    "Связать",
                     format!(
-                        "Create linked waypoint in the {} at {} {} {} (portal planning)",
+                        "Создать связанную метку: {}, {} {} {} (для порталов)",
                         waypoints::dim_label(dim),
                         p[0],
                         p[1],
@@ -332,24 +332,24 @@ impl State {
                     ),
                     true,
                 ),
-                None => ("Link", "Only between the Overworld and the Nether".into(), false),
+                None => ("Связать", "Только между Верхним миром и Незером".into(), false),
             },
-            Act::Share => ("Share", format!("Send to chat: {}", waypoints::share_line(w)), true),
-            Act::Delete => ("Delete", "Delete this waypoint".into(), true),
+            Act::Share => ("В чат", format!("Отправить в чат: {}", waypoints::share_line(w)), true),
+            Act::Delete => ("Удалить", "Удалить эту метку".into(), true),
         }
     }
 
     /// A switch's label and the status line's words for it.
     fn switch_words(&self, switch: Switch, edit: &Edit) -> (&'static str, String) {
-        let all_off = if self.config.beams { "" } else { " (all beams are off on the map's bar)" };
+        let all_off = if self.config.beams { "" } else { " (все лучи выключены на панели карты)" };
         match (switch, edit.beam, edit.temporary) {
-            (Switch::Beam, true, _) => ("Beam: On", format!("Beam on: a coloured beam stands here in the world. Click to hide it{all_off}")),
-            (Switch::Beam, false, _) => ("Beam: Off", format!("Beam off: no beam in the world for this one. Click to show it{all_off}")),
+            (Switch::Beam, true, _) => ("Луч: да", format!("В мире стоит цветной луч. Нажми, чтобы скрыть{all_off}")),
+            (Switch::Beam, false, _) => ("Луч: нет", format!("Луча нет. Нажми, чтобы показать{all_off}")),
             (Switch::Temporary, _, true) => {
-                ("Temporary: On", "Temporary: it deletes itself when you get within 3 blocks of it".into())
+                ("Временная: да", "Временная: удалится, когда подойдёшь на 3 блока".into())
             }
             (Switch::Temporary, _, false) => {
-                ("Temporary: Off", "Make it temporary: it deletes itself when you get there".into())
+                ("Временная: нет", "Сделать временной: удалится, когда дойдёшь".into())
             }
         }
     }
@@ -367,7 +367,7 @@ impl State {
         } else {
             // Nothing was aimed at: a plain box that says where the waypoint goes.
             gfx::bubble(draw, p, None);
-            let words = "Where you stand";
+            let words = "Где ты стоишь";
             let tw = draw.text_width(words);
             let x = (p[0] + (p[2] - tw) / 2.0).round();
             draw.fill([x - 4.0, p[1] + p[3], tw + 8.0, 11.0], gfx::BUBBLE_BG);
@@ -394,7 +394,7 @@ impl State {
             draw.fill([cx, ty - 1.0, 1.0, 10.0], 0xFFD0_D0D0);
         }
         if inside(f, mouse) {
-            tip_line = Some("The name: type it".to_string());
+            tip_line = Some("Название: напиши".to_string());
         }
 
         // X Y Z.
@@ -426,9 +426,9 @@ impl State {
             }
             if inside(r, mouse) {
                 tip_line = Some(if bad {
-                    "Not a number: type a whole number (a minus in front for below zero)".to_string()
+                    "Это не число: введи целое число (минус для отрицательных)".to_string()
                 } else {
-                    format!("{}: click and type it. Tab: next field, Enter: save", ["X", "Y", "Z"][axis])
+                    format!("{}: нажми и впиши. Tab: дальше, Enter: сохранить", ["X", "Y", "Z"][axis])
                 });
             }
         }
@@ -453,9 +453,9 @@ impl State {
         gfx::waypoint_icon(draw, &look, [slot[0] + slot[2] / 2.0, slot[1] + slot[3] / 2.0], 4.0, false);
         if hot {
             tip_line = Some(if picking {
-                "Icon: click to close the picker".to_string()
+                "Значок: нажми, чтобы закрыть".to_string()
             } else {
-                "Icon: click to choose a shape, an item or a mob's face".to_string()
+                "Значок: выбери фигуру, предмет или лицо моба".to_string()
             });
         }
 
@@ -499,7 +499,7 @@ impl State {
             let rgb = COLORS.get(edit.color).copied().unwrap_or(look.color);
             picker.draw(draw, rect, mouse_raw, host, rgb);
             if inside(rect, mouse_raw) {
-                tip_line = Some("Click: this icon   Type: search   Enter: the first found   Esc: close".to_string());
+                tip_line = Some("Клик: выбрать   Печатай: поиск   Enter: первый   Esc: закрыть".to_string());
             }
         }
         self.tip = tip_line;
@@ -571,7 +571,7 @@ impl State {
                 let pos = block_of(p.pos);
                 self.waypoints[index].pos = pos;
                 self.waypoints[index].dim = self.dim.clone();
-                self.note(format!("Moved \"{}\" to {} {} {}", wp.name, pos[0], pos[1], pos[2]));
+                self.note(format!("Метка \"{}\" перенесена: {} {} {}", wp.name, pos[0], pos[1], pos[2]));
             }
             Act::Hide => {
                 self.waypoints[index].hidden = !wp.hidden;
@@ -592,7 +592,7 @@ impl State {
                     self.waypoints.push(Waypoint::new(wp.name.clone(), pos, wp.color, dim));
                 }
                 self.note(format!(
-                    "Linked waypoint \"{}\" in the {} at {} {} {}",
+                    "Связанная метка \"{}\": {}, {} {} {}",
                     wp.name,
                     waypoints::dim_label(dim),
                     pos[0],
@@ -602,7 +602,7 @@ impl State {
             }
             Act::Share => {
                 self.outbox.push(waypoints::share_line(&wp));
-                self.note(format!("Shared \"{}\" to chat", wp.name));
+                self.note(format!("\"{}\" отправлена в чат", wp.name));
             }
             Act::Delete => {
                 self.waypoints.remove(index);

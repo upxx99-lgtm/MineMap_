@@ -38,16 +38,16 @@ pub enum Shape {
 
 /// Every shape by its name in an icon id (`shape:home`) and in words.
 pub const SHAPES: [(&str, &str, Shape); 10] = [
-    ("diamond", "Diamond", Shape::Diamond),
-    ("home", "Home", Shape::Home),
-    ("star", "Star", Shape::Star),
-    ("flag", "Flag", Shape::Flag),
-    ("portal", "Portal", Shape::Portal),
-    ("skull", "Skull", Shape::Skull),
-    ("pin", "Pin", Shape::Pin),
-    ("heart", "Heart", Shape::Heart),
-    ("pickaxe", "Pickaxe", Shape::Pickaxe),
-    ("cross", "Cross", Shape::Cross),
+    ("diamond", "Ромб", Shape::Diamond),
+    ("home", "Дом", Shape::Home),
+    ("star", "Звезда", Shape::Star),
+    ("flag", "Флаг", Shape::Flag),
+    ("portal", "Портал", Shape::Portal),
+    ("skull", "Череп", Shape::Skull),
+    ("pin", "Булавка", Shape::Pin),
+    ("heart", "Сердце", Shape::Heart),
+    ("pickaxe", "Кирка", Shape::Pickaxe),
+    ("cross", "Крест", Shape::Cross),
 ];
 
 /// What an icon id means.
@@ -912,7 +912,7 @@ impl Picker {
         draw.fill([f[0] + 1.0, f[1] + 1.0, f[2] - 2.0, f[3] - 2.0], DARK);
         let (tx, ty) = (f[0] + 4.0, f[1] + 3.0);
         if self.query.is_empty() {
-            draw.text("Search icons", [tx, ty], 0xFF70_7070, false);
+            draw.text("Поиск значков", [tx, ty], 0xFF70_7070, false);
         } else {
             let mut shown = self.query.clone();
             while draw.text_width(&shown) > f[2] - 10.0 {

@@ -176,8 +176,8 @@ impl State {
     /// The other dimension's name and the block there that `x`, `z` here leads to.
     pub(crate) fn other_side(&self, x: f64, z: f64) -> Option<(&'static str, i32, i32)> {
         match self.dim.as_str() {
-            OVERWORLD => Some(("Nether", (x / 8.0).floor() as i32, (z / 8.0).floor() as i32)),
-            NETHER => Some(("Overworld", (x * 8.0).floor() as i32, (z * 8.0).floor() as i32)),
+            OVERWORLD => Some(("Незер", (x / 8.0).floor() as i32, (z / 8.0).floor() as i32)),
+            NETHER => Some(("Верхний мир", (x * 8.0).floor() as i32, (z * 8.0).floor() as i32)),
             _ => None,
         }
     }
@@ -265,7 +265,7 @@ impl State {
             if inside([at[0] - 5.0, at[1] - 5.0, 10.0, 10.0], mouse)
                 && let Some(words) = &tip
             {
-                tip = Some(format!("{words}   Click: temporary waypoint here"));
+                tip = Some(format!("{words}   Клик: временная метка"));
             }
         }
 
@@ -323,7 +323,7 @@ impl State {
         // Where the player is, and what is under the cursor.
         let mut status: Vec<[f32; 4]> = Vec::new();
         if let Some(p) = self.player {
-            let mut line = format!("You  X {}  Y {}  Z {}", p.pos[0].floor(), p.pos[1].floor(), p.pos[2].floor());
+            let mut line = format!("Ты  X {}  Y {}  Z {}", p.pos[0].floor(), p.pos[1].floor(), p.pos[2].floor());
             if let Some((name, x, z)) = self.other_side(p.pos[0], p.pos[2]) {
                 line = format!("{line}   {name}  X {x}  Z {z}");
             }
@@ -351,7 +351,7 @@ impl State {
             }
             if let Some(wp) = hovered.and_then(|i| self.waypoints.get(i)) {
                 line = format!("{line}   {} ({} {} {})", wp.name, wp.pos[0], wp.pos[1], wp.pos[2]);
-                tip = Some("Click: edit this waypoint".into());
+                tip = Some("Клик: изменить метку".into());
             }
         } else if let Some(text) = self.tip.take() {
             // The bubble's own words for what the cursor is on.
@@ -363,7 +363,7 @@ impl State {
             draw.fill([2.0, h - 14.0, tw + 8.0, 12.0], PANEL_BG);
             draw.text(&line, [6.0, h - 12.0], 0xFFFF_FFFF, false);
         }
-        let hint = tip.unwrap_or_else(|| "Drag: move   Wheel: zoom   Right-click: waypoint   Space: me".into());
+        let hint = tip.unwrap_or_else(|| "Тяни: двигать   Колесо: зум   ПКМ: метка   Пробел: ко мне".into());
         let hint = fit(draw, &hint, (w - tw - 30.0).max(40.0));
         let hw = draw.text_width(&hint);
         if tw + hw + 24.0 < w {
@@ -466,17 +466,17 @@ impl State {
             at
         };
         // The layer.
-        let surface = if self.dim_info.ceiling { "Roof" } else { "Surface" };
-        let now = if self.shown_cave() { "the cave layer" } else { "the surface" };
+        let surface = if self.dim_info.ceiling { "Крыша" } else { "Поверхность" };
+        let now = if self.shown_cave() { "слой пещер" } else { "поверхность" };
         let modes = [
-            (Mode::Auto, "Auto", format!("Cave layer under ground, surface above: now {now}")),
-            (Mode::Surface, surface, "The top of the world, whatever is built on it included".to_string()),
+            (Mode::Auto, "Авто", format!("Под землёй пещеры, наверху поверхность: сейчас {now}")),
+            (Mode::Surface, surface, "Поверхность мира вместе с постройками".to_string()),
             (
                 Mode::Cave,
-                "Cave",
+                "Пещеры",
                 match self.band {
-                    Some(band) => format!("The caves at your height (Y {} to {})", band * 16 - 16, band * 16 + 24),
-                    None => "The caves at your height".to_string(),
+                    Some(band) => format!("Пещеры на твоей высоте (Y от {} до {})", band * 16 - 16, band * 16 + 24),
+                    None => "Пещеры на твоей высоте".to_string(),
                 },
             ),
         ];
@@ -492,10 +492,10 @@ impl State {
         // The radar: a face each (a zombie for the hostile mobs, a cow for the others, the
         // player's for players) and an item for the dropped items, dimmed while off.
         let toggles = [
-            ("radar_hostile", "zombie", cfg.hostile, "Hostile mobs"),
-            ("radar_passive", "cow", cfg.passive, "Passive mobs"),
-            ("radar_players", "player", cfg.players, "Players"),
-            ("radar_items", "", cfg.items, "Items"),
+            ("radar_hostile", "zombie", cfg.hostile, "Враждебные мобы"),
+            ("radar_passive", "cow", cfg.passive, "Мирные мобы"),
+            ("radar_players", "player", cfg.players, "Игроки"),
+            ("radar_items", "", cfg.items, "Предметы"),
         ];
         for (key, face, on, words) in toggles {
             let at = place(14.0, &mut x, &mut y);
@@ -544,11 +544,11 @@ impl State {
             hits.push((Hit::Toggle("beams"), rect));
             if hot {
                 *tip = Some(if on {
-                    "All beams: shown (each waypoint's own Beam switch still counts). Click: hide them all".into()
+                    "Лучи включены. Клик: скрыть все".into()
                 } else {
-                    "All beams: hidden. Click: show them again, as each waypoint has it".into()
+                    "Лучи скрыты. Клик: показать".into()
                 });
-                *label = Some("Beams".to_string());
+                *label = Some("Лучи".to_string());
             }
         }
         x += 5.0;
@@ -561,10 +561,10 @@ impl State {
             }
         };
         switch(
-            "Biomes",
+            "Биомы",
             Hit::Toggle("biome_colors"),
             cfg.tints,
-            "Grass, leaves and water in their biome's colours".into(),
+            "Трава, листва и вода в цветах биома".into(),
             &mut x,
             &mut y,
         );
@@ -582,7 +582,7 @@ impl State {
             "PNG",
             Hit::Export,
             self.export.is_some(),
-            "Save everything explored on this layer as a picture".into(),
+            "Сохранить открытую карту этого слоя картинкой".into(),
             &mut x,
             &mut y,
         );
@@ -604,9 +604,9 @@ impl State {
         let count = self.waypoints.len();
         let (inbox, order) = self.rows();
         let title = if self.search.text.trim().is_empty() {
-            format!("Waypoints ({count})")
+            format!("Метки ({count})")
         } else {
-            format!("Waypoints ({} of {count})", order.len())
+            format!("Метки ({} из {count})", order.len())
         };
         draw.text(&title, [panel[0] + 4.0, panel[1] + 4.0], 0xFFFF_D75E, true);
         let right = panel[0] + panel[2];
@@ -635,25 +635,25 @@ impl State {
             draw.text("x", [clear[0] + 3.0, field[1] + 1.0], if over_clear { 0xFFFF_5555 } else { 0xFF90_9090 }, false);
             hits.push((Hit::SearchClear, clear));
             if over_clear {
-                *tip = Some("Clear the search".into());
+                *tip = Some("Очистить поиск".into());
             }
         } else if focus {
             if (self.now / 300).is_multiple_of(2) {
                 draw.fill([text_x, field[1] + 1.0, 1.0, 10.0], 0xFFD0_D0D0);
             }
         } else {
-            draw.text("Search", [text_x, field[1] + 2.0], 0xFF70_7070, false);
+            draw.text("Поиск", [text_x, field[1] + 2.0], 0xFF70_7070, false);
         }
         hits.push((Hit::Search, if has_text { [field[0], field[1], field[2] - 11.0, field[3]] } else { field }));
         if over_field && !(has_text && inside(clear, mouse)) {
-            *tip = Some("Type to find waypoints by name. Esc or x: clear".into());
+            *tip = Some("Ищи метки по названию. Esc или x: очистить".into());
         }
 
         let top = panel[1] + LIST_TOP;
         if count == 0 && self.inbox.is_empty() {
-            draw.text("Right-click the map", [panel[0] + 4.0, top + 2.0], 0xFFA0_A0A0, false);
+            draw.text("ПКМ по карте", [panel[0] + 4.0, top + 2.0], 0xFFA0_A0A0, false);
         } else if inbox.is_empty() && order.is_empty() {
-            draw.text("No waypoint by that name", [panel[0] + 4.0, top + 2.0], 0xFFA0_A0A0, false);
+            draw.text("Такой метки нет", [panel[0] + 4.0, top + 2.0], 0xFFA0_A0A0, false);
         }
         let total = inbox.len() + order.len();
         // More rows than fit: a scrollbar at the right edge, the rows a little narrower.
@@ -697,13 +697,13 @@ impl State {
                 let name = fit(draw, &wp.name, row[2] - 54.0);
                 draw.text(&name, [row[0] + 13.0, y + 2.0], 0xFF9F_F0F0, false);
                 let over_add = inside(add, mouse);
-                draw.text("Add", [add[0] + 2.0, y + 2.0], if over_add { 0xFFFF_FFFF } else { 0xFF55_FFFF }, false);
+                draw.text("Добавить", [add[0] + 2.0, y + 2.0], if over_add { 0xFFFF_FFFF } else { 0xFF55_FFFF }, false);
                 draw.text("x", [delete[0] + 3.0, y + 1.0], x_color, false);
                 hits.push((Hit::Inbox(wp.id, true), [row[0], y, row[2] - 12.0, ROW_H]));
                 hits.push((Hit::Inbox(wp.id, false), delete));
                 if hot {
                     *tip = Some(format!(
-                        "Shared in chat: {} at {} {} {} in the {}",
+                        "Из чата: {}, {} {} {}, {}",
                         wp.name,
                         wp.pos[0],
                         wp.pos[1],
@@ -751,21 +751,21 @@ impl State {
             hits.push((Hit::RowBeam(wp.id), beam));
             hits.push((Hit::RowDelete(wp.id), delete));
             if over_delete {
-                *tip = Some("Delete this waypoint".into());
+                *tip = Some("Удалить эту метку".into());
             } else if over_beam {
-                let all_off = if self.config.beams { "" } else { " (all beams are off on the bar)" };
+                let all_off = if self.config.beams { "" } else { " (все лучи выключены на панели)" };
                 *tip = Some(if wp.beam {
-                    format!("Beam on: click to hide it{all_off}")
+                    format!("Луч включён: клик, чтобы скрыть{all_off}")
                 } else {
-                    format!("Beam off: click to show it{all_off}")
+                    format!("Луч выключен: клик, чтобы показать{all_off}")
                 });
             } else if hot && wp.temporary {
-                *tip = Some("Temporary: it deletes itself when you get there   Click: go there   Right-click: edit".into());
+                *tip = Some("Временная: удалится, когда дойдёшь   Клик: перейти   ПКМ: изменить".into());
             } else if hot {
                 *tip = Some(if here {
-                    "Click: go there   Right-click: rename, colour, move, hide, track, link, share".into()
+                    "Клик: перейти   ПКМ: изменить, скрыть, вести, отправить".into()
                 } else {
-                    format!("In the {}: click to edit", waypoints::dim_label(&wp.dim))
+                    format!("{}: клик, чтобы изменить", waypoints::dim_label(&wp.dim))
                 });
             }
         }
@@ -878,7 +878,7 @@ impl State {
                 if let Some(entry) = self.inbox.iter().position(|e| e.wp.id == id) {
                     let wp = self.inbox.remove(entry).wp;
                     if take {
-                        self.note(format!("Added \"{}\" ({})", wp.name, waypoints::dim_label(&wp.dim)));
+                        self.note(format!("Добавлена \"{}\" ({})", wp.name, waypoints::dim_label(&wp.dim)));
                         self.add_waypoint(host, wp);
                     }
                 }

@@ -320,9 +320,9 @@ fn words(m: &Marker, checked: bool) -> String {
     };
     let how = match m.status {
         Status::Confirmed => "",
-        Status::Possible if checked => " (possible: not checked yet)",
-        Status::Possible => " (possible: the seed allows it here, the biome is not checked)",
-        Status::Approximate => " (about here: within 128 blocks)",
+        Status::Possible if checked => " (возможно: ещё не проверено)",
+        Status::Possible => " (возможно: по сиду, биом не проверен)",
+        Status::Approximate => " (примерно здесь: до 128 блоков)",
     };
     format!("{name}{how}  X {}  Z {}", m.pos[0], m.pos[2])
 }
@@ -336,7 +336,7 @@ fn short(m: &Marker) -> String {
     match m.status {
         Status::Confirmed => name,
         Status::Possible => format!("{name} (possible)"),
-        Status::Approximate => format!("{name} (about here)"),
+        Status::Approximate => format!("{name} (примерно здесь)"),
     }
 }
 
@@ -418,18 +418,18 @@ impl State {
     /// The bar's part: the three switches and the filter panel's button.
     pub(crate) fn explore_bar(&self) -> [(&'static str, bool, String); 4] {
         let ex = &self.explore;
-        let need = if ex.seed.is_some() { "" } else { " (needs the seed: Filter)" };
+        let need = if ex.seed.is_some() { "" } else { " (нужен сид: Фильтр)" };
         let structures = match ex.seed {
-            Some((_, true)) if ex.pending > 0 => format!("Structures: checking {} with the world", ex.pending),
-            Some((_, true)) => "Structures, each checked against the world (strongholds: about here)".to_string(),
-            Some((_, false)) => "Structures the seed makes possible: hollow, their biome is not checked".to_string(),
-            None => format!("Structures{need}"),
+            Some((_, true)) if ex.pending > 0 => format!("Структуры: проверяю {}", ex.pending),
+            Some((_, true)) => "Структуры, проверенные по миру (крепости примерно)".to_string(),
+            Some((_, false)) => "Возможные по сиду структуры (пустые значки, биом не проверен)".to_string(),
+            None => format!("Структуры{need}"),
         };
         [
-            ("Grid", ex.grid, "Chunk borders, region borders stronger".to_string()),
-            ("Slime", ex.slime, format!("Slime chunks (Overworld){need}")),
-            ("Structures", ex.structures, structures),
-            ("Filter", ex.panel, "Which structures are shown, and the seed".to_string()),
+            ("Сетка", ex.grid, "Границы чанков и регионов".to_string()),
+            ("Слизь", ex.slime, format!("Слизневые чанки (Верхний мир){need}")),
+            ("Структуры", ex.structures, structures),
+            ("Фильтр", ex.panel, "Какие структуры показывать, и сид".to_string()),
         ]
     }
 
@@ -579,18 +579,18 @@ impl State {
         let field = [panel[0] + 4.0, top + 3.0, PANEL_W - 8.0, 12.0];
         let ex = &self.explore;
         let (text, color) = match (&ex.entry, ex.seed) {
-            (Some(typing), _) => (format!("Seed: {typing}{}", if (self.now / 300).is_multiple_of(2) { "_" } else { "" }), 0xFFFF_FFFF),
-            (None, Some((seed, true))) => (format!("Seed: {seed} (this world's)"), 0xFF9F_E070),
-            (None, Some((seed, false))) => (format!("Seed: {seed} (typed: click to change)"), 0xFFFF_E080),
-            (None, None) => ("Seed: click, type it (/seed), Enter".to_string(), 0xFFA0_A0A0),
+            (Some(typing), _) => (format!("Сид: {typing}{}", if (self.now / 300).is_multiple_of(2) { "_" } else { "" }), 0xFFFF_FFFF),
+            (None, Some((seed, true))) => (format!("Сид: {seed} (этого мира)"), 0xFF9F_E070),
+            (None, Some((seed, false))) => (format!("Сид: {seed} (введён, нажми для замены)"), 0xFFFF_E080),
+            (None, None) => ("Сид: нажми, впиши (/seed), Enter".to_string(), 0xFFA0_A0A0),
         };
         draw.fill(field, if ex.entry.is_some() { 0xFF00_0000 } else { 0x4000_0000 });
         draw.text(&text, [field[0] + 3.0, field[1] + 2.0], color, false);
         hits.push((Hit::Seed, field));
         if inside(field, mouse) {
             *tip = Some(match ex.seed {
-                Some((_, true)) => "The server half read the seed: structures are checked against the world".into(),
-                _ => "On a server the seed is not told: with it, slime chunks are exact, structures possible".into(),
+                Some((_, true)) => "Сид прочитан: структуры проверяются по миру".into(),
+                _ => "Сервер не сообщает сид: с ним слизь точная, структуры возможные".into(),
             });
         }
         let dim = Dimension::from_key(&self.dim);

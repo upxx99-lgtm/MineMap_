@@ -646,7 +646,7 @@ fn with_import(message: &Text, id: u64) -> Text {
     (style.bold, style.italic, style.underlined, style.strikethrough, style.obfuscated) =
         (Some(false), Some(false), Some(false), Some(false), Some(false));
     style.click = Some(mod_api::text::TextClick::RunCommand(format!("/atlas import {id}")));
-    style.hover = Some(mod_api::text::TextHover::Text(Box::new(Text::literal("Add this waypoint"))));
+    style.hover = Some(mod_api::text::TextHover::Text(Box::new(Text::literal("Добавить эту метку"))));
     style.font = Some("minecraft:default".into());
     let button = Text::literal(" [Import]").with_style(style);
     let out = Text::literal("").append(message.clone()).append(button);
@@ -992,7 +992,7 @@ impl State {
     }
 
     fn default_name(&self) -> String {
-        format!("Waypoint {}", self.waypoints.iter().filter(|w| w.kind == Kind::User).count() + 1)
+        format!("Метка {}", self.waypoints.iter().filter(|w| w.kind == Kind::User).count() + 1)
     }
 
     /// The render table of the legend's tints, made again when the legend grew.
@@ -1114,7 +1114,7 @@ impl State {
             keep
         });
         for name in gone {
-            self.said.push(format!("[Atlas] Reached \"{name}\": temporary waypoint removed"));
+            self.said.push(format!("[Atlas] Ты дошёл до \"{name}\": временная метка удалена"));
         }
         self.list_scroll = 0.0;
         self.save_waypoints(host);
@@ -1212,7 +1212,7 @@ impl Atlas {
     /// Opens the mod's screen on the full map, or on the new-waypoint dialog at the player.
     /// True when it is open now.
     fn open(&self, host: &mut dyn ClientHost, map: bool, temporary: bool) -> bool {
-        // J in the world: the block the crosshair is on, as far as 256 blocks off.
+        // B in the world: the block the crosshair is on, as far as 256 blocks off.
         let (aimed, seen) = if map { (None, String::new()) } else { aimed_block(host) };
         {
             let Ok(mut st) = self.state.try_lock() else { return false };
@@ -1256,9 +1256,9 @@ impl Hooks for Atlas {
         for (id, key) in [
             (KEY_MINIMAP, "key.keyboard.n"),
             (KEY_MAP, "key.keyboard.m"),
-            (KEY_WAYPOINT, "key.keyboard.j"),
-            (KEY_ZOOM_IN, "key.keyboard.left.bracket"),
-            (KEY_ZOOM_OUT, "key.keyboard.right.bracket"),
+            (KEY_WAYPOINT, "key.keyboard.b"),
+            (KEY_ZOOM_IN, "key.keyboard.i"),
+            (KEY_ZOOM_OUT, "key.keyboard.o"),
             (KEY_ENLARGE, "key.keyboard.z"),
         ] {
             r.register_key_mapping(
@@ -1266,7 +1266,7 @@ impl Hooks for Atlas {
             );
         }
         r.register_key_mapping(
-            KeyRegistration::new(KEY_WAYPOINT_TEMP, "key.keyboard.j")
+            KeyRegistration::new(KEY_WAYPOINT_TEMP, "key.keyboard.b")
                 .modifiers(mod_api::ClientModifiers::new(1))
                 .label(&format!("key.world_atlas.{KEY_WAYPOINT_TEMP}"))
                 .context(KeyConflictContext::InGame),
@@ -1404,7 +1404,7 @@ impl Hooks for Atlas {
         // What the screen's hooks, which cannot send, left to do.
         for line in std::mem::take(&mut st.outbox) {
             if let Err(why) = host.send_chat(&line) {
-                st.note(format!("Could not share: {why}"));
+                st.note(format!("Не удалось отправить: {why}"));
             }
         }
         for line in std::mem::take(&mut st.said) {
@@ -1507,7 +1507,7 @@ impl Hooks for Atlas {
             return Flow::Continue;
         }
         wp.color = waypoints::COLORS[st.next_color % waypoints::COLORS.len()];
-        st.note(format!("Waypoint \"{}\" shared in chat: press M to add it", wp.name));
+        st.note(format!("Метка \"{}\" в чате: нажми M, чтобы добавить", wp.name));
         let id = wp.id;
         // The oldest make room (of this sender first): the new one is always kept.
         waypoints::offer(&mut st.inbox, wp, event.sender);
@@ -1553,9 +1553,9 @@ impl Hooks for Atlas {
             let text = match args.trim() {
                 // Typed: all that wait.
                 "" => match st.import_all(host) {
-                    0 => "[Atlas] Nothing to import".to_string(),
-                    1 => "[Atlas] Waypoint added".to_string(),
-                    n => format!("[Atlas] {n} waypoints added"),
+                    0 => "[Atlas] Нечего добавить".to_string(),
+                    1 => "[Atlas] Метка добавлена".to_string(),
+                    n => format!("[Atlas] Добавлено меток: {n}"),
                 },
                 // A line's [Import]: that line's waypoint only.
                 entry => match entry.parse().ok().and_then(|id| st.import_one(host, id)) {
